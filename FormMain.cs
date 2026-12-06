@@ -89,6 +89,28 @@ namespace batalhaTanque
             Close();
         }
 
+        // ----- Menu Opções -----
+        private void parametrosToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            bool estavaAtivo = timerAnima.Enabled;
+            timerAnima.Stop();
+
+            FormParametros f = new FormParametros(paramAzul, paramVermelho);
+            if (f.ShowDialog(this) == DialogResult.OK)
+            {
+                // Aplica os novos parâmetros e recomeça a batalha
+                paramAzul = f.Azul;
+                paramVermelho = f.Vermelho;
+                arena = new Arena(panelArea.DisplayRectangle.Size, paramAzul, paramVermelho);
+                redesenhaArena();
+            }
+            else if (estavaAtivo)
+            {
+                timerAnima.Start();
+            }
+            f.Dispose();
+        }
+
         // ----- Menu Ajuda -----
         private void comoFuncionaToolStripMenuItem_Click(object sender, EventArgs e)
         {

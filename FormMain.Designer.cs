@@ -95,6 +95,7 @@ namespace batalhaTanque
             this.parametrosToolStripMenuItem.Name = "parametrosToolStripMenuItem";
             this.parametrosToolStripMenuItem.Size = new System.Drawing.Size(210, 22);
             this.parametrosToolStripMenuItem.Text = "Parâmetros dos Grupos...";
+            this.parametrosToolStripMenuItem.Click += new System.EventHandler(this.parametrosToolStripMenuItem_Click);
             //
             // ajudaToolStripMenuItem
             //

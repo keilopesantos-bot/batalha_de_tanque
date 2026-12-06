@@ -19,5 +19,11 @@ namespace batalhaTanque
         public float AlcanceTiroPx { get { return AlcanceTiro * 20; } }
 
         public int PontosUsados { get { return Velocidade + Poder + Visao + AlcanceTiro; } }
+
+        // Cópia independente: o diálogo edita a cópia e só a aplica se carregar em OK
+        public ParametrosGrupo Copia()
+        {
+            return (ParametrosGrupo)this.MemberwiseClone();
+        }
     }
 }
