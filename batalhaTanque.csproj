@@ -64,6 +64,8 @@
     <Compile Include="Obstaculo.cs" />
     <Compile Include="Tanque.cs" />
     <Compile Include="TanqueDesenho.cs" />
+    <Compile Include="TanqueCombate.cs" />
+    <Compile Include="Projetil.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">

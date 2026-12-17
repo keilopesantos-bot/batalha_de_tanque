@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Numerics;
 using System.Windows.Forms;
 
 namespace batalhaTanque
@@ -69,6 +70,22 @@ namespace batalhaTanque
         {
             if (arena == null) return;   // o Resize dispara antes do construtor acabar
             arena.Area = panelArea.DisplayRectangle.Size;
+            redesenhaArena();
+        }
+
+        // TESTE: botão esquerdo dispara o grupo Azul, botão direito o Vermelho.
+        // A retirar quando a IA passar a disparar sozinha.
+        private void panelArea_MouseClick(object sender, MouseEventArgs e)
+        {
+            Equipa equipa;
+            if (e.Button == MouseButtons.Left) equipa = Equipa.Azul;
+            else if (e.Button == MouseButtons.Right) equipa = Equipa.Vermelho;
+            else return;
+
+            Vector2 alvo = new Vector2(e.X, e.Y);
+            foreach (Tanque t in arena.Tanques)
+                if (t.Grupo == equipa) arena.DisparaPara(t, alvo);
+
             redesenhaArena();
         }
 

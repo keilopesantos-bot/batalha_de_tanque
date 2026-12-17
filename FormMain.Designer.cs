@@ -130,6 +130,7 @@ namespace batalhaTanque
             this.panelArea.TabIndex = 1;
             this.panelArea.Paint += new System.Windows.Forms.PaintEventHandler(this.panelArea_Paint);
             this.panelArea.Resize += new System.EventHandler(this.panelArea_Resize);
+            this.panelArea.MouseClick += new System.Windows.Forms.MouseEventHandler(this.panelArea_MouseClick);
             //
             // timerAnima
             //
