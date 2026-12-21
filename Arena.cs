@@ -15,6 +15,7 @@ namespace batalhaTanque
         public List<Tanque> Tanques = new List<Tanque>();
         public List<Obstaculo> Obstaculos = new List<Obstaculo>();
         public List<Projetil> Projeteis = new List<Projetil>();
+        public SistemaParticulas Particulas = new SistemaParticulas();   // K6: explosões e fumo
         private Random rnd = new Random();
 
         public Arena(Size s, ParametrosGrupo azul, ParametrosGrupo vermelho)
@@ -81,9 +82,14 @@ namespace batalhaTanque
                 t.atualizaRecarga();
                 t.recupera();
                 t.move();
+
+                // Tanques com menos de metade da massa deitam fumo (de vez em quando)
+                if (t.Massa < t.MassaMax * 0.5f && rnd.Next(4) == 0)
+                    Particulas.fumo(t.Pos);
             }
             moveProjeteis();
             removeDestruidos();
+            Particulas.move();
         }
 
         // ----- Combate -----
@@ -124,6 +130,7 @@ namespace batalhaTanque
                 if (atingido != null)
                 {
                     atingido.recebeDano(p.Poder);
+                    Particulas.impacto(p.Pos);
                     p.Ativo = false;
                 }
 
@@ -163,7 +170,8 @@ namespace batalhaTanque
             {
                 if (!Tanques[i].Vivo)
                 {
-                    // K6: aqui vai nascer a explosão (sistema de partículas)
+                    Color cor = (Tanques[i].Grupo == Equipa.Azul) ? Color.RoyalBlue : Color.Firebrick;
+                    Particulas.explosao(Tanques[i].Pos, cor);
                     Tanques.RemoveAt(i);
                 }
             }
@@ -183,6 +191,7 @@ namespace batalhaTanque
             foreach (Obstaculo o in Obstaculos) o.draw(g);
             foreach (Tanque t in Tanques) t.draw(g);
             foreach (Projetil p in Projeteis) p.draw(g);
+            Particulas.draw(g);
         }
     }
 }
