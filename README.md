@@ -46,15 +46,18 @@ A batalha é automática: o papel do utilizador é **configurar os grupos** e **
 1. Abrir **Opções → Parâmetros dos Grupos...** e distribuir os pontos de cada grupo (ver [Parâmetros](#parâmetros-dos-grupos)).
 2. Carregar em **OK** — a arena é gerada com os novos valores.
 3. Escolher **Simulação → Nova Simulação** para começar a batalha.
-4. Acompanhar o confronto: a **barra por cima de cada tanque** mostra a massa que lhe resta (verde = intacto, vermelho = quase destruído).
-5. A simulação termina quando **todos os tanques de um grupo forem destruídos**.
+4. Acompanhar o confronto:
+   - o **placar** no canto superior esquerdo mostra quantos tanques restam a cada grupo;
+   - a **barra por cima de cada tanque** mostra a massa que lhe resta (verde = intacto, vermelho = quase destruído);
+   - clicar num tanque mostra os seus dados e alcances.
+5. A simulação termina quando **todos os tanques de um grupo forem destruídos**: aparece a faixa *"Vitória do grupo …!"* e, passado 1,5 s, a pergunta *"Começar uma nova simulação?"*.
 
 ### Menus
 
 | Menu | Opção | O que faz |
 |---|---|---|
 | **Simulação** | Nova Simulação | Cria uma nova arena (obstáculos e tanques em posições aleatórias) e inicia a animação |
-| | Pausa | Pára / retoma a animação |
+| | Pausa / Continuar | Pára / retoma a animação (também com a tecla **Espaço**) |
 | | Sair | Fecha a aplicação |
 | **Opções** | Parâmetros dos Grupos... | Abre o diálogo de configuração dos dois grupos |
 | **Ajuda** | Como Funciona | Resumo das regras |
@@ -62,19 +65,25 @@ A batalha é automática: o papel do utilizador é **configurar os grupos** e **
 
 ### Controlos de rato e teclado
 
+O utilizador não controla os tanques, mas pode observar e alterar o cenário:
+
 | Ação | Efeito |
 |---|---|
+| **Botão esquerdo** num tanque | Seleciona-o: contorno tracejado, círculo do **alcance de visão** (branco), círculo do **alcance dos tiros** (laranja) e ficha com massa, parâmetros e estado ("A FUGIR") |
+| **Botão esquerdo** fora dos tanques | Retira a seleção |
+| **Botão direito** num obstáculo | Retira o obstáculo |
+| **Botão direito** num espaço livre | Coloca um obstáculo novo |
+| **Espaço** | Pausa / continua (aparece "PAUSA" no ecrã) |
+| **Esc** | Esconde a seleção |
 | Redimensionar a janela | A arena acompanha o tamanho da janela |
 
-**Controlos de teste (temporários).** Servem apenas para testar o combate enquanto a IA não está concluída. Serão retirados na versão final, porque os tanques têm de ser autónomos.
+**Controlos de teste (temporários).** Servem apenas para testar o combate enquanto a IA não está concluída. Estão no `FormMain.cs` entre `===== TESTES =====` e `===== fim dos testes =====` e serão retirados na versão final, porque os tanques têm de ser autónomos.
 
 | Ação | Efeito |
 |---|---|
-| Botão esquerdo na arena | Os tanques **azuis** viram-se e disparam para o ponto clicado |
-| Botão direito na arena | Os tanques **vermelhos** viram-se e disparam para o ponto clicado |
+| Shift + botão esquerdo | Os tanques **azuis** viram-se e disparam para o ponto clicado |
+| Shift + botão direito | Os tanques **vermelhos** viram-se e disparam para o ponto clicado |
 | Ctrl + clique num tanque | Simula um tiro recebido (para testar danos, fumo e explosão) |
-
-> Os controlos finais (selecionar um tanque para ver os seus dados, colocar/retirar obstáculos, tecla de pausa) estão planeados — ver [Estado do desenvolvimento](#estado-do-desenvolvimento).
 
 ## Parâmetros dos grupos
 
@@ -124,15 +133,15 @@ Os três fatores (agrupamento, perseguição e fuga) não gastam pontos: não to
 - **Fumo** a sair dos tanques com menos de metade da massa.
 - **Faíscas** no ponto onde um projétil acerta.
 - **Explosão** quando um tanque é destruído: faíscas, destroços da cor da equipa a rodar e uma nuvem de fumo.
-- **Vence** o grupo que tiver tanques quando o outro ficar sem nenhum.
+- **Vence** o grupo que tiver tanques quando o outro ficar sem nenhum. Se os últimos tanques dos dois grupos forem destruídos ao mesmo tempo, é **empate**.
 
 ## Estrutura do projeto
 
 | Ficheiro | Descrição |
 |---|---|
-| `FormMain.cs` | Janela principal: menu, `Timer` da animação, double buffer, eventos de rato e redimensionamento |
+| `FormMain.cs` | Janela principal: menu, `Timer` da animação, double buffer, rato, teclado (pausa), redimensionamento e fim de jogo |
 | `FormParametros.cs` | Diálogo de parâmetros dos dois grupos, com validação do orçamento de pontos |
-| `Arena.cs` | Ambiente da simulação (*singleton*): contém obstáculos, tanques e projéteis; métodos `move()`, `draw()` e `Dispara()` |
+| `Arena.cs` | Ambiente da simulação (*singleton*): obstáculos, tanques, projéteis e partículas; `move()`, `draw()`, disparos, colisões, fim de jogo (`Terminou`, `Vencedor`), seleção e obstáculos com o rato, placar |
 | `ParametrosGrupo.cs` | Parâmetros de um grupo e valores derivados (velocidade máx., aceleração, resistência, alcances em píxeis) |
 | `Tanque.cs` | Estado comum do tanque (posição, velocidade, massa, equipa) e movimento |
 | `TanqueDesenho.cs` | Desenho do tanque rodado na direção do movimento e da barra de massa (`partial class Tanque`) |
@@ -151,8 +160,11 @@ Timer.Tick (a cada 20 ms)
  │                      ├─ projéteis: movimento, colisão com inimigos/obstáculos, dano
  │                      ├─ remove tanques destruídos (e cria a explosão)
  │                      └─ partículas: movimento e remoção das mortas
- └─ redesenhaArena() → double buffer → Arena.draw()
-                        → obstáculos, tanques, projéteis, partículas
+ ├─ redesenhaArena() → double buffer → Arena.draw()
+ │                      → obstáculos, tanques, projéteis, partículas,
+ │                        seleção, placar, faixa de vitória (e "PAUSA")
+ └─ verificaFim()    → se um grupo ficou sem tanques: espera 1,5 s,
+                        pára o Timer e pergunta se quer nova simulação
 ```
 
 ## Matéria aplicada
@@ -161,7 +173,7 @@ O projeto usa exclusivamente a matéria dos diapositivos da unidade curricular:
 
 | Tema | Diapositivos | Onde é usado |
 |---|---|---|
-| Desenho com GDI+ (Pen, Brush, formas, texto) | CS02 | Tanques, obstáculos, projéteis, barras de massa |
+| Desenho com GDI+ (Pen, Brush, formas, texto, tracejado, transparência) | CS02 | Tanques, obstáculos, projéteis, barras de massa, placar, ficha do tanque, faixa de vitória |
 | Transformadas e animação (Timer, Double Buffer) | CS03 | Rotação dos tanques, ciclo da animação |
 | Vetores e movimento, atrito, fronteiras, interação | CS04 | `Vector2`, movimento dos projéteis, remoção ao sair da arena, atrito das faíscas, rato |
 | Forças e massa (a = F / m) | CS05 | Aceleração e resistência dependentes da massa; fumo que sobe (força oposta à gravidade) |
@@ -184,7 +196,7 @@ O projeto usa exclusivamente a matéria dos diapositivos da unidade curricular:
 - [x] Danos, recuperação de massa e destruição *(Keila)*
 - [x] Explosões, impactos e fumo com partículas *(Keila)*
 - [ ] Fuga com pouca massa *(Dayse)*
-- [ ] Fim de jogo, seleção de tanques com o rato, obstáculos colocados pelo utilizador *(Keila)*
+- [x] Fim de jogo, placar, seleção de tanques com o rato, obstáculos colocados pelo utilizador, pausa com Espaço *(Keila)*
 - [ ] Retirar os controlos de teste quando a IA estiver pronta
 - [ ] Relatório
 
