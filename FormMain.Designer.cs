@@ -145,6 +145,7 @@ namespace batalhaTanque
             this.Controls.Add(this.panelArea);
             this.Controls.Add(this.menuPrincipal);
             this.KeyPreview = true;
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.FormMain_KeyDown);
             this.MainMenuStrip = this.menuPrincipal;
             this.MinimumSize = new System.Drawing.Size(800, 600);
             this.Name = "FormMain";

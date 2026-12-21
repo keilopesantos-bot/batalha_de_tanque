@@ -16,6 +16,8 @@ namespace batalhaTanque
         public List<Obstaculo> Obstaculos = new List<Obstaculo>();
         public List<Projetil> Projeteis = new List<Projetil>();
         public SistemaParticulas Particulas = new SistemaParticulas();   // K6: explosões e fumo
+        public Tanque Selecionado = null;                                 // K7: tanque escolhido com o rato
+        private bool iniciada = false;                                    // true depois de criar os grupos
         private Random rnd = new Random();
 
         public Arena(Size s, ParametrosGrupo azul, ParametrosGrupo vermelho)
@@ -28,6 +30,7 @@ namespace batalhaTanque
             criaObstaculos(5);                       // enunciado: pelo menos 5
             criaGrupo(Equipa.Azul, azul);
             criaGrupo(Equipa.Vermelho, vermelho);
+            iniciada = true;
         }
 
         private void criaObstaculos(int n)
@@ -172,6 +175,7 @@ namespace batalhaTanque
                 {
                     Color cor = (Tanques[i].Grupo == Equipa.Azul) ? Color.RoyalBlue : Color.Firebrick;
                     Particulas.explosao(Tanques[i].Pos, cor);
+                    if (Tanques[i] == Selecionado) Selecionado = null;
                     Tanques.RemoveAt(i);
                 }
             }
@@ -186,12 +190,138 @@ namespace batalhaTanque
             return n;
         }
 
+        // ----- Fim de jogo (K7) -----
+
+        // A batalha termina quando um dos grupos fica sem tanques
+        public bool Terminou
+        {
+            get { return iniciada && (Restantes(Equipa.Azul) == 0 || Restantes(Equipa.Vermelho) == 0); }
+        }
+
+        public string Vencedor
+        {
+            get
+            {
+                if (!Terminou) return "";
+                if (Restantes(Equipa.Azul) > 0) return "Azul";
+                if (Restantes(Equipa.Vermelho) > 0) return "Vermelho";
+                return "Empate";
+            }
+        }
+
+        // ----- Interação com o rato (K7) -----
+
+        // Botão esquerdo: escolhe o tanque clicado (ou nenhum, se clicar fora)
+        public void Seleciona(Vector2 p)
+        {
+            Selecionado = null;
+            foreach (Tanque t in Tanques)
+                if (Vector2.Distance(p, t.Pos) < t.Raio + 4)
+                {
+                    Selecionado = t;
+                    break;
+                }
+        }
+
+        // Botão direito: retira o obstáculo clicado, ou põe um novo num espaço livre
+        public void AlternaObstaculo(Vector2 p)
+        {
+            for (int i = Obstaculos.Count - 1; i >= 0; i--)
+                if (Vector2.Distance(p, Obstaculos[i].Pos) < Obstaculos[i].Raio)
+                {
+                    Obstaculos.RemoveAt(i);
+                    return;
+                }
+
+            const float RAIO_NOVO = 30;
+            bool dentro = p.X > RAIO_NOVO && p.X < Area.Width - RAIO_NOVO &&
+                          p.Y > RAIO_NOVO && p.Y < Area.Height - RAIO_NOVO;
+            if (dentro && !sobrepoe(p, RAIO_NOVO + 5) && !tocaTanque(p))
+                Obstaculos.Add(new Obstaculo(p, RAIO_NOVO));
+        }
+
+        // ----- Desenho -----
+
         public void draw(Graphics g)
         {
             foreach (Obstaculo o in Obstaculos) o.draw(g);
             foreach (Tanque t in Tanques) t.draw(g);
             foreach (Projetil p in Projeteis) p.draw(g);
             Particulas.draw(g);
+
+            g.ResetTransform();
+            desenhaSelecao(g);
+            desenhaPlacar(g);
+            if (Terminou) desenhaFim(g);
+        }
+
+        // Contagem de tanques de cada grupo (canto superior esquerdo)
+        private void desenhaPlacar(Graphics g)
+        {
+            Font f = new Font("Arial", 12, FontStyle.Bold);
+            SolidBrush fundo = new SolidBrush(Color.FromArgb(120, Color.Black));
+            g.FillRectangle(fundo, 8, 8, 190, 28);
+            g.DrawString("Azul: " + Restantes(Equipa.Azul), f, Brushes.LightSkyBlue, 14, 12);
+            g.DrawString("Vermelho: " + Restantes(Equipa.Vermelho), f, Brushes.Salmon, 88, 12);
+            fundo.Dispose();
+            f.Dispose();
+        }
+
+        // Tanque escolhido: contorno, alcances e ficha com os dados
+        private void desenhaSelecao(Graphics g)
+        {
+            Tanque t = Selecionado;
+            if (t == null || !t.Vivo) return;
+
+            // Contorno tracejado à volta do tanque
+            Pen contorno = new Pen(Color.White, 2);
+            contorno.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+            g.DrawEllipse(contorno, t.Pos.X - t.Raio - 8, t.Pos.Y - t.Raio - 8,
+                          (t.Raio + 8) * 2, (t.Raio + 8) * 2);
+            contorno.Dispose();
+
+            // Alcance de visão e alcance dos tiros
+            float v = t.Param.AlcanceVisaoPx, a = t.Param.AlcanceTiroPx;
+            Pen visao = new Pen(Color.FromArgb(90, Color.White), 1);
+            Pen tiro = new Pen(Color.FromArgb(120, Color.Orange), 1);
+            g.DrawEllipse(visao, t.Pos.X - v, t.Pos.Y - v, v * 2, v * 2);
+            g.DrawEllipse(tiro, t.Pos.X - a, t.Pos.Y - a, a * 2, a * 2);
+            visao.Dispose();
+            tiro.Dispose();
+
+            // Ficha no canto superior direito
+            string texto =
+                "Tanque " + (t.Grupo == Equipa.Azul ? "Azul" : "Vermelho") + "\n" +
+                "Massa: " + t.Massa.ToString("0") + " / " + t.MassaMax.ToString("0") +
+                " (" + (100 * t.Massa / t.MassaMax).ToString("0") + "%)\n" +
+                "Velocidade: " + t.Param.Velocidade + "   Poder: " + t.Param.Poder + "\n" +
+                "Visão: " + t.Param.Visao + "   Alcance: " + t.Param.AlcanceTiro + "\n" +
+                "Aceleração: " + t.Param.Aceleracao.ToString("0.00") +
+                "   Resistência: " + t.Param.Resistencia.ToString("0.0") +
+                (t.QuaseDestruido ? "\nA FUGIR (pouca massa)" : "");
+            Font f = new Font("Arial", 10);
+            SizeF tam = g.MeasureString(texto, f);
+            float x = Area.Width - tam.Width - 18, y = 8;
+            SolidBrush fundo = new SolidBrush(Color.FromArgb(170, Color.Black));
+            g.FillRectangle(fundo, x - 6, y, tam.Width + 12, tam.Height + 8);
+            g.DrawString(texto, f, Brushes.White, x, y + 4);
+            fundo.Dispose();
+            f.Dispose();
+        }
+
+        // Faixa com o vencedor
+        private void desenhaFim(Graphics g)
+        {
+            string texto = (Vencedor == "Empate") ? "Empate!" : "Vitória do grupo " + Vencedor + "!";
+            Font f = new Font("Arial", 28, FontStyle.Bold);
+            SizeF tam = g.MeasureString(texto, f);
+            SolidBrush fundo = new SolidBrush(Color.FromArgb(170, Color.Black));
+            g.FillRectangle(fundo, 0, Area.Height / 2 - tam.Height, Area.Width, tam.Height * 2);
+            Brush cor = (Vencedor == "Azul") ? Brushes.LightSkyBlue
+                      : (Vencedor == "Vermelho") ? Brushes.Salmon : Brushes.White;
+            g.DrawString(texto, f, cor, (Area.Width - tam.Width) / 2, Area.Height / 2 - tam.Height / 2);
+            fundo.Dispose();
+            f.Dispose();
         }
     }
 }
