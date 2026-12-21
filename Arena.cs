@@ -79,9 +79,11 @@ namespace batalhaTanque
             foreach (Tanque t in Tanques)
             {
                 t.atualizaRecarga();
+                t.recupera();
                 t.move();
             }
             moveProjeteis();
+            removeDestruidos();
         }
 
         // ----- Combate -----
@@ -114,9 +116,66 @@ namespace batalhaTanque
             // Do fim para o início, para poder remover durante o ciclo
             for (int i = Projeteis.Count - 1; i >= 0; i--)
             {
-                Projeteis[i].move();
-                if (!Projeteis[i].Ativo) Projeteis.RemoveAt(i);
+                Projetil p = Projeteis[i];
+                p.move();
+
+                // Acertou num tanque inimigo? (colisão entre círculos: distância < soma dos raios)
+                Tanque atingido = tanqueAtingido(p);
+                if (atingido != null)
+                {
+                    atingido.recebeDano(p.Poder);
+                    p.Ativo = false;
+                }
+
+                // Os projéteis também param nos obstáculos e ao sair da arena (CS04, fronteiras)
+                if (bateObstaculo(p) || saiuArea(p)) p.Ativo = false;
+
+                if (!p.Ativo) Projeteis.RemoveAt(i);
             }
+        }
+
+        private Tanque tanqueAtingido(Projetil p)
+        {
+            foreach (Tanque t in Tanques)
+                if (t.Vivo && t.Grupo != p.Grupo &&
+                    Vector2.Distance(p.Pos, t.Pos) < t.Raio + Projetil.RAIO)
+                    return t;
+            return null;
+        }
+
+        private bool bateObstaculo(Projetil p)
+        {
+            foreach (Obstaculo o in Obstaculos)
+                if (Vector2.Distance(p.Pos, o.Pos) < o.Raio + Projetil.RAIO) return true;
+            return false;
+        }
+
+        private bool saiuArea(Projetil p)
+        {
+            return p.Pos.X < 0 || p.Pos.X > Area.Width ||
+                   p.Pos.Y < 0 || p.Pos.Y > Area.Height;
+        }
+
+        // Retira do cenário os tanques sem massa (do fim para o início, CS04)
+        private void removeDestruidos()
+        {
+            for (int i = Tanques.Count - 1; i >= 0; i--)
+            {
+                if (!Tanques[i].Vivo)
+                {
+                    // K6: aqui vai nascer a explosão (sistema de partículas)
+                    Tanques.RemoveAt(i);
+                }
+            }
+        }
+
+        // Quantos tanques ainda restam de uma equipa (para o fim de jogo, K7)
+        public int Restantes(Equipa e)
+        {
+            int n = 0;
+            foreach (Tanque t in Tanques)
+                if (t.Vivo && t.Grupo == e) n++;
+            return n;
         }
 
         public void draw(Graphics g)

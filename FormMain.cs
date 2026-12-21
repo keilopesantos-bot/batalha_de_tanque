@@ -74,9 +74,23 @@ namespace batalhaTanque
         }
 
         // TESTE: botão esquerdo dispara o grupo Azul, botão direito o Vermelho.
+        // Ctrl + clique num tanque: simula um tiro recebido (teste do K5).
         // A retirar quando a IA passar a disparar sozinha.
         private void panelArea_MouseClick(object sender, MouseEventArgs e)
         {
+            if (Control.ModifierKeys == Keys.Control)
+            {
+                Vector2 p = new Vector2(e.X, e.Y);
+                foreach (Tanque t in arena.Tanques)
+                    if (Vector2.Distance(p, t.Pos) < t.Raio)
+                    {
+                        t.recebeDano(8);
+                        break;
+                    }
+                redesenhaArena();
+                return;
+            }
+
             Equipa equipa;
             if (e.Button == MouseButtons.Left) equipa = Equipa.Azul;
             else if (e.Button == MouseButtons.Right) equipa = Equipa.Vermelho;
