@@ -190,12 +190,12 @@ O projeto usa exclusivamente a matéria dos diapositivos da unidade curricular:
 - [x] Desenho dos tanques rodados e barra de massa
 - [x] Diálogo de parâmetros com orçamento de pontos
 - [x] Projéteis, recarga e `Arena.Dispara()`
-- [ ] Movimento autónomo: vaguear, desvio de obstáculos, força das laterais *(Dayse)*
-- [ ] Comportamento de grupo *(Dayse)*
-- [ ] Deteção de inimigos, perseguição e decisão de disparo *(Dayse)*
+- [ ] Movimento autónomo: vaguear, desvio de obstáculos, força das laterais *(Daisy)*
+- [ ] Comportamento de grupo *(Daisy)*
+- [ ] Deteção de inimigos, perseguição e decisão de disparo *(Daisy)*
 - [x] Danos, recuperação de massa e destruição *(Keila)*
 - [x] Explosões, impactos e fumo com partículas *(Keila)*
-- [ ] Fuga com pouca massa *(Dayse)*
+- [ ] Fuga com pouca massa *(Daisy)*
 - [x] Fim de jogo, placar, seleção de tanques com o rato, obstáculos colocados pelo utilizador, pausa com Espaço *(Keila)*
 - [ ] Retirar os controlos de teste quando a IA estiver pronta
 - [ ] Relatório
@@ -215,7 +215,7 @@ git push                          # depois de cada passo que funcione
 | Autora | Responsável por |
 |---|---|
 | Keila | Interface, desenho e combate: `FormMain`, `FormParametros`, `TanqueDesenho`, `TanqueCombate`, `Projetil`, `Particula`, `SistemaParticulas` |
-| Dayse | Inteligência artificial e movimento: `Tanque.cs`, `IBoid`, `SteerManager` |
+| Daisy | Inteligência artificial e movimento: `Tanque.cs`, `IBoid`, `SteerManager` |
 
 ### Ligação entre a IA e o combate
 
@@ -233,6 +233,6 @@ O que a IA (`Tanque.cs`) pode usar da parte do combate:
 ## Autoras
 
 - **Keila Santos**
-- **Dayse**
+- **Daisy Varela**
 
 Programação de Interfaces Gráficas — Engenharia da Computação Gráfica e Multimédia, Instituto Politécnico de Viana do Castelo, 2026/2027.
