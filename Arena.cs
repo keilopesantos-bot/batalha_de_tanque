@@ -86,6 +86,11 @@ namespace batalhaTanque
                 t.recupera();
                 t.move();
 
+                // Dispara se o inimigo está ao alcance e não está a fugir
+                if (t.Inimigo != null && !t.QuaseDestruido &&
+                    Vector2.Distance(t.Pos, t.Inimigo.Pos) <= t.Param.AlcanceTiroPx)
+                    DisparaPara(t, t.Inimigo.Pos);
+
                 // Tanques com menos de metade da massa deitam fumo (de vez em quando)
                 if (t.Massa < t.MassaMax * 0.5f && rnd.Next(4) == 0)
                     Particulas.fumo(t.Pos);

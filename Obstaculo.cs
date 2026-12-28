@@ -17,8 +17,8 @@ namespace batalhaTanque
         public void draw(Graphics g)
         {
             g.ResetTransform();
-            g.FillEllipse(Brushes.SaddleBrown, Pos.X - Raio, Pos.Y - Raio, Raio * 2, Raio * 2);
-            g.DrawEllipse(Pens.Black, Pos.X - Raio, Pos.Y - Raio, Raio * 2, Raio * 2);
+            g.FillRectangle(Brushes.SaddleBrown, Pos.X - Raio, Pos.Y - Raio, Raio * 2, Raio * 2);
+            g.DrawRectangle(Pens.Black, Pos.X - Raio, Pos.Y - Raio, Raio * 2, Raio * 2);
         }
     }
 }

@@ -27,7 +27,7 @@ namespace batalhaTanque
 
         private int tempoSemDano = 0;                      // ticks desde o último tiro recebido
 
-        // A Dayse usa isto para decidir quando o tanque foge
+        // A Daisy usa isto para decidir quando o tanque foge
         public bool QuaseDestruido { get { return Massa < MassaMax * LIMIAR_FUGA; } }
 
         // Critério de dano: cada tiro retira  poder × 10 / (10 + resistência)  % da massa máxima.
