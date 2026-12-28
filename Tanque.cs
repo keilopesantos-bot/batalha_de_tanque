@@ -115,7 +115,7 @@ namespace batalhaTanque
                 foreach (Obstaculo o in Arena.Instancia.Obstaculos)
                 {
                     float d = Vector2.Distance(pos, o.Pos);
-                    if (d < 0 && d < o.Raio + 46)
+                    if (d > 0 && d < o.Raio + 46)
                     {
                         steering += (pos - o.Pos) / d * MAX_FORCE;
                     }
@@ -268,6 +268,18 @@ namespace batalhaTanque
             // somar o desvio
             steering.evitar();
             steering.update();
+
+            // Evita que os tanques passem em cima dos obstáculos 
+            foreach (Obstaculo obs in Arena.Instancia.Obstaculos)
+            {
+                float limite = obs.Raio * 1.2f + Raio;
+
+                if (Vector2.Distance(Pos, obs.Pos) < limite && Pos != obs.Pos)
+                {
+                    Vector2 fora = Vector2.Normalize(Pos - obs.Pos);
+                    Pos = obs.Pos + fora * limite;      // volta para a borda
+                }
+            }
 
             if (Velo.Length() > 0.01f)
                 Angulo = (float)Math.Atan2(Velo.Y, Velo.X);
