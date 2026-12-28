@@ -190,12 +190,12 @@ O projeto usa exclusivamente a matéria dos diapositivos da unidade curricular:
 - [x] Desenho dos tanques rodados e barra de massa
 - [x] Diálogo de parâmetros com orçamento de pontos
 - [x] Projéteis, recarga e `Arena.Dispara()`
-- [ ] Movimento autónomo: vaguear, desvio de obstáculos, força das laterais *(Daisy)*
-- [ ] Comportamento de grupo *(Daisy)*
-- [ ] Deteção de inimigos, perseguição e decisão de disparo *(Daisy)*
+- [x] Movimento autónomo: vaguear, desvio de obstáculos, força das laterais *(Daisy)*
+- [x] Comportamento de grupo *(Daisy)*
+- [x] Deteção de inimigos, perseguição e decisão de disparo *(Daisy)*
 - [x] Danos, recuperação de massa e destruição *(Keila)*
 - [x] Explosões, impactos e fumo com partículas *(Keila)*
-- [ ] Fuga com pouca massa *(Daisy)*
+- [x] Fuga com pouca massa *(Daisy)*
 - [x] Fim de jogo, placar, seleção de tanques com o rato, obstáculos colocados pelo utilizador, pausa com Espaço *(Keila)*
 - [ ] Retirar os controlos de teste quando a IA estiver pronta
 - [ ] Relatório
