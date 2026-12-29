@@ -57,7 +57,7 @@ A batalha é automática: o papel do utilizador é **configurar os grupos** e **
 | Menu | Opção | O que faz |
 |---|---|---|
 | **Simulação** | Nova Simulação | Cria uma nova arena (obstáculos e tanques em posições aleatórias) e inicia a animação |
-| | Pausa / Continuar | Pára / retoma a animação (também com a tecla **Espaço**) |
+| | Pausa / Continuar | Para / retoma a animação (também com a tecla **Espaço**) |
 | | Sair | Fecha a aplicação |
 | **Opções** | Parâmetros dos Grupos... | Abre o diálogo de configuração dos dois grupos |
 | **Ajuda** | Como Funciona | Resumo das regras |
