@@ -197,7 +197,6 @@ O projeto usa exclusivamente a matéria dos diapositivos da unidade curricular:
 - [x] Explosões, impactos e fumo com partículas *(Keila)*
 - [x] Fuga com pouca massa *(Daisy)*
 - [x] Fim de jogo, placar, seleção de tanques com o rato, obstáculos colocados pelo utilizador, pausa com Espaço *(Keila)*
-- [ ] Retirar os controlos de teste quando a IA estiver pronta
 - [ ] Relatório
 
 ## Como colaborar
