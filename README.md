@@ -77,14 +77,6 @@ O utilizador não controla os tanques, mas pode observar e alterar o cenário:
 | **Esc** | Esconde a seleção |
 | Redimensionar a janela | A arena acompanha o tamanho da janela |
 
-**Controlos de teste (temporários).** Servem apenas para testar o combate enquanto a IA não está concluída. Estão no `FormMain.cs` entre `===== TESTES =====` e `===== fim dos testes =====` e serão retirados na versão final, porque os tanques têm de ser autónomos.
-
-| Ação | Efeito |
-|---|---|
-| Shift + botão esquerdo | Os tanques **azuis** viram-se e disparam para o ponto clicado |
-| Shift + botão direito | Os tanques **vermelhos** viram-se e disparam para o ponto clicado |
-| Ctrl + clique num tanque | Simula um tiro recebido (para testar danos, fumo e explosão) |
-
 ## Parâmetros dos grupos
 
 Cada grupo é configurado no diálogo **Parâmetros dos Grupos**:
@@ -114,11 +106,11 @@ Os três fatores (agrupamento, perseguição e fuga) não gastam pontos: não to
 
 ## Regras da batalha
 
-- A arena tem **pelo menos 5 obstáculos** circulares em posições aleatórias. Os projéteis param ao atingir um obstáculo ou ao sair da arena.
-- Os tanques **vagueiam** em direção a pontos aleatórios, **mantêm-se juntos** e **evitam os obstáculos**.
+- A arena tem **pelo menos 5 obstáculos** quadrados em posições aleatórias. Os projéteis param ao atingir um obstáculo ou ao sair da arena.
+- Os tanques **vagueiam** em direção a pontos aleatórios, **mantêm-se juntos** (coesão e separação) e **evitam os obstáculos** e as laterais da arena.
 - Quando um tanque **deteta um inimigo** (dentro do alcance de visão), persegue-o e **dispara** quando este fica dentro do alcance dos tiros. Os restantes tanques do grupo tendem a segui-lo.
 - Cada tanque só volta a disparar após **0,8 s de recarga**.
-- Os projéteis só atingem **tanques inimigos** (não há fogo amigo). A colisão é detetada entre círculos: distância entre centros menor que a soma dos raios.
+- Os projéteis só atingem **tanques inimigos** (não há fogo amigo). A colisão com tanques é detetada entre círculos (distância entre centros menor que a soma dos raios); com obstáculos, verificando se o projétil está dentro do quadrado.
 - **Dano:** cada projétil retira ao inimigo uma percentagem da sua massa máxima:
   `dano (%) = poder × 10 / (10 + resistência do alvo)`
   Por exemplo, um tiro de poder 8 num tanque de massa 80 (resistência 8) retira 4,4 % da massa; são precisos cerca de 24 tiros para o destruir.
@@ -143,13 +135,13 @@ Os três fatores (agrupamento, perseguição e fuga) não gastam pontos: não to
 | `FormParametros.cs` | Diálogo de parâmetros dos dois grupos, com validação do orçamento de pontos |
 | `Arena.cs` | Ambiente da simulação (*singleton*): obstáculos, tanques, projéteis e partículas; `move()`, `draw()`, disparos, colisões, fim de jogo (`Terminou`, `Vencedor`), seleção e obstáculos com o rato, placar |
 | `ParametrosGrupo.cs` | Parâmetros de um grupo e valores derivados (velocidade máx., aceleração, resistência, alcances em píxeis) |
-| `Tanque.cs` | Estado comum do tanque (posição, velocidade, massa, equipa) e movimento |
+| `Tanque.cs` | Estado comum do tanque, interface `IBoid`, classe `SteerManager` (soma das forças de comportamento: `seek`, `flee`, `pursuit`, `evade`, `wander`, `travar`, `evitar`) e decisão em cada tick (fugir, perseguir, seguir o colega que vê o inimigo ou vaguear) |
 | `TanqueDesenho.cs` | Desenho do tanque rodado na direção do movimento e da barra de massa (`partial class Tanque`) |
 | `TanqueCombate.cs` | Combate do tanque (`partial class Tanque`): recarga, `recebeDano()`, `recupera()` e `QuaseDestruido` |
 | `Projetil.cs` | Projétil: movimento, alcance e desenho |
 | `Particula.cs` | Partícula base (`lifeSpan`, `isDead()`) e subclasses `Faisca`, `Fumo` e `Destroco` |
 | `SistemaParticulas.cs` | Conjunto de partículas: `explosao()`, `impacto()`, `fumo()`, remoção das partículas mortas |
-| `Obstaculo.cs` | Obstáculo circular |
+| `Obstaculo.cs` | Obstáculo quadrado (centro e metade do lado, `Raio`) |
 
 ### Ciclo da animação
 
@@ -179,9 +171,9 @@ O projeto usa exclusivamente a matéria dos diapositivos da unidade curricular:
 | Forças e massa (a = F / m) | CS05 | Aceleração e resistência dependentes da massa; fumo que sobe (força oposta à gravidade) |
 | Ângulos e coordenadas polares (`Atan2`, `Cos`, `Sin`) | CS06 | Orientação do tanque, direção do disparo, direção aleatória das partículas |
 | Sistemas de partículas, herança e polimorfismo | CS07 | `Particula` e subclasses `Faisca`, `Fumo`, `Destroco` (com rotação, como a `PartiPoli`); explosões, impactos e fumo |
-| Comportamentos (busca, fuga, vaguear, desvio de obstáculos) | CS08 | IA dos tanques *(em desenvolvimento)* |
-| Comportamentos de grupo (coesão, separação, alinhamento) | CS09 | Manter os tanques juntos *(em desenvolvimento)* |
-| Gestor de movimento (`IBoid`, `SteerManager`, singleton) | CS10 | Arena singleton; IA dos tanques *(em desenvolvimento)* |
+| Comportamentos (busca, fuga, vaguear, desvio de obstáculos) | CS08 | IA dos tanques |
+| Comportamentos de grupo (coesão e separação) | CS09 | Manter os tanques juntos sem se sobreporem |
+| Gestor de movimento (`IBoid`, `SteerManager`, singleton) | CS10 | Arena singleton; IA dos tanques |
 
 ## Estado do desenvolvimento
 
@@ -197,7 +189,8 @@ O projeto usa exclusivamente a matéria dos diapositivos da unidade curricular:
 - [x] Explosões, impactos e fumo com partículas *(Keila)*
 - [x] Fuga com pouca massa *(Daisy)*
 - [x] Fim de jogo, placar, seleção de tanques com o rato, obstáculos colocados pelo utilizador, pausa com Espaço *(Keila)*
-- [ ] Relatório
+- [x] Controlos de teste retirados (os tanques são totalmente autónomos)
+- [x] Relatório
 
 ## Como colaborar
 

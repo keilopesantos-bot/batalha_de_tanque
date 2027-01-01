@@ -55,7 +55,8 @@ namespace batalhaTanque
             while (criados < p.N && tentativas < 500)
             {
                 tentativas++;
-                Vector2 pos = new Vector2(rnd.Next(xMin, xMin + 120), rnd.Next(30, Area.Height - 30));
+                // y a partir de 70 px, para os tanques não nascerem por baixo do placar
+                Vector2 pos = new Vector2(rnd.Next(xMin, xMin + 120), rnd.Next(70, Area.Height - 30));
                 if (!sobrepoe(pos, 20) && !tocaTanque(pos))
                 {
                     Tanques.Add(new Tanque(e, p, pos));
@@ -158,11 +159,19 @@ namespace batalhaTanque
             return null;
         }
 
+        // Os obstáculos são quadrados de lado 2 × Raio: o projétil bate quando está
+        // dentro do quadrado (diferença em X e em Y menor que metade do lado)
         private bool bateObstaculo(Projetil p)
         {
             foreach (Obstaculo o in Obstaculos)
-                if (Vector2.Distance(p.Pos, o.Pos) < o.Raio + Projetil.RAIO) return true;
+                if (dentroDoQuadrado(p.Pos, o, Projetil.RAIO)) return true;
             return false;
+        }
+
+        private bool dentroDoQuadrado(Vector2 p, Obstaculo o, float margem)
+        {
+            return Math.Abs(p.X - o.Pos.X) < o.Raio + margem &&
+                   Math.Abs(p.Y - o.Pos.Y) < o.Raio + margem;
         }
 
         private bool saiuArea(Projetil p)
@@ -232,7 +241,7 @@ namespace batalhaTanque
         public void AlternaObstaculo(Vector2 p)
         {
             for (int i = Obstaculos.Count - 1; i >= 0; i--)
-                if (Vector2.Distance(p, Obstaculos[i].Pos) < Obstaculos[i].Raio)
+                if (dentroDoQuadrado(p, Obstaculos[i], 0))
                 {
                     Obstaculos.RemoveAt(i);
                     return;

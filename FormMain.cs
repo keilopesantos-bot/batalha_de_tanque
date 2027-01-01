@@ -126,30 +126,6 @@ namespace batalhaTanque
         {
             Vector2 p = new Vector2(e.X, e.Y);
 
-            // ===== TESTES (a retirar quando a IA da Dayse estiver pronta) =====
-            // Ctrl + clique num tanque: simula um tiro recebido
-            if (Control.ModifierKeys == Keys.Control)
-            {
-                foreach (Tanque t in arena.Tanques)
-                    if (Vector2.Distance(p, t.Pos) < t.Raio)
-                    {
-                        t.recebeDano(8);
-                        break;
-                    }
-                redesenhaArena();
-                return;
-            }
-            // Shift + botão esquerdo/direito: os azuis/vermelhos disparam para o ponto
-            if (Control.ModifierKeys == Keys.Shift)
-            {
-                Equipa equipa = (e.Button == MouseButtons.Left) ? Equipa.Azul : Equipa.Vermelho;
-                foreach (Tanque t in arena.Tanques)
-                    if (t.Grupo == equipa) arena.DisparaPara(t, p);
-                redesenhaArena();
-                return;
-            }
-            // ===== fim dos testes =====
-
             if (e.Button == MouseButtons.Left) arena.Seleciona(p);
             else if (e.Button == MouseButtons.Right) arena.AlternaObstaculo(p);
             redesenhaArena();
