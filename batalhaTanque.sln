@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2013
+VisualStudioVersion = 12.0.21005.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "batalhaTanque", "batalhaTanque.csproj", "{7B420510-7277-460B-9204-ED0236DC0FD8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7B420510-7277-460B-9204-ED0236DC0FD8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7B420510-7277-460B-9204-ED0236DC0FD8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7B420510-7277-460B-9204-ED0236DC0FD8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7B420510-7277-460B-9204-ED0236DC0FD8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3F1C2B7A-5E4D-4C8B-9A61-2D7E0B4C9F12}
+	EndGlobalSection
+EndGlobal
